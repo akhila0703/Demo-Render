@@ -1,0 +1,121 @@
+<!doctype html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shoply — Login</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#6ee7b7;--muted:#9aa4b2;--glass:rgba(255,255,255,0.04)}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;min-height:100vh;background:linear-gradient(180deg,#071029 0%,#071a2b 60%);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:32px}
+    .container{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;padding:40px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .hero{padding:48px 60px}
+    h1{margin:0 0 12px;font-size:28px;letter-spacing:-0.5px}
+    p.lead{margin:0;color:var(--muted)}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#05201a}
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type="email"],input[type="password"]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;font-size:15px}
+    .actions{display:flex;gap:12px;align-items:center;margin-top:8px}
+    button{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#042022;padding:12px 16px;border-radius:10px;border:none;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(46,229,183,0.12)}
+    button:disabled{opacity:.6;cursor:default}
+    .secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:10px;border-radius:10px}
+    .helper{font-size:13px;color:var(--muted);margin-top:8px}
+    .small{font-size:12px;color:var(--muted)}
+    @media (max-width:880px){.container{grid-template-columns:1fr;}.hero{order:2;padding:28px}.panel{padding:28px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel hero">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>Shoply</h1>
+          <p class="lead">Secure checkout & personalized shopping, powered by modern device intelligence.</p>
+        </div>
+      </div>
+      <div style="margin-top:28px">
+        <h2 style="margin:0 0 8px;font-size:20px">Welcome back</h2>
+        <p class="small">Sign in to continue to your account</p>
+      </div>
+    </div>
+
+    <div class="panel" id="authPanel">
+      <form id="loginForm" autocomplete="off">
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@domain.com" />
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="Enter password" />
+        </div>
+        <div class="actions">
+          <button id="loginBtn" type="submit">Sign in</button>
+          <button type="button" class="secondary" id="demoBtn">Demo account</button>
+        </div>
+        <div class="helper">Any email and password values will work. The page will continue after Fingerprint runs.</div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const PUBLIC_KEY = 'h37FCZoQDiIpBrGUkurP';
+      const REGION = 'ap';
+      const loginForm = document.getElementById('loginForm');
+      const loginBtn = document.getElementById('loginBtn');
+      const demoBtn = document.getElementById('demoBtn');
+
+      function setLoading(loading){
+        loginBtn.disabled = loading;
+        loginBtn.textContent = loading ? 'Signing in...' : 'Sign in';
+      }
+
+      async function runFingerprint(){
+        try{
+          const module = await import('https://fpjscdn.net/v4/' + PUBLIC_KEY);
+          const Fingerprint = module.default || module;
+          const fp = await Fingerprint.start({ region: REGION });
+          const result = await fp.get();
+          console.log('Fingerprint result', result);
+          return result;
+        }catch(err){
+          console.error('Fingerprint failed', err);
+          throw err;
+        }
+      }
+
+      loginForm.addEventListener('submit', async function(e){
+        e.preventDefault();
+        setLoading(true);
+        try{
+          const fp = await runFingerprint();
+          document.body.innerHTML = `
+            <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071029 0%,#071a2b 60%);color:#e6eef6;padding:32px">
+              <div style="max-width:720px;width:100%;background:rgba(255,255,255,0.03);padding:28px;border-radius:12px;text-align:center;box-shadow:0 12px 40px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)">
+                <h1 style="margin:0 0 8px">Welcome,</h1>
+                <p style="margin:0 0 18px;color:#9aa4b2">You signed in successfully.</p>
+                <div style="text-align:left;display:inline-block;background:rgba(255,255,255,0.02);padding:16px;border-radius:10px">
+                  <div style="margin-bottom:8px"><strong>visitor_id</strong>: ${fp.visitor_id}</div>
+                  <div><strong>event_id</strong>: ${fp.event_id}</div>
+                </div>
+                <div style="margin-top:18px;color:#9aa4b2">This page was replaced after successful fingerprinting.</div>
+              </div>
+            </main>`;
+        }catch(err){
+          alert('Unable to complete sign in. Check console for details.');
+        }finally{setLoading(false)}
+      });
+
+      demoBtn.addEventListener('click', function(){
+        document.getElementById('email').value = 'demo@shoply.test';
+        document.getElementById('password').value = 'Password123';
+      });
+    })();
+  </script>
+</body>
+</html>
